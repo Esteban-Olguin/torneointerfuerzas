@@ -12,7 +12,7 @@ import ContactForm from '../components/ContactForm.jsx'
 
 function Home() {
     return (
-        <main>
+        <>
             {/* 1. IMPACTO INICIAL - Captar atención */}
             <Hero />
 
@@ -45,7 +45,7 @@ function Home() {
 
             {/* 11. CIERRE - Contacto */}
             <ContactForm />
-        </main>
+        </>
     )
 }
 

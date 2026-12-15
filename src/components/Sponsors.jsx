@@ -5,25 +5,25 @@ const sponsorsData = [
     {
         id: 1,
         name: "Sponsor 1",
-        logo: "/public/assets/sponsors/fd-aberturas.png",
+        logo: "/assets/sponsors/fd-aberturas.png",
         alt: "Logo Sponsor 1",
     },
     {
         id: 2,
         name: "Sponsor 2",
-        logo: "/public/assets/sponsors/alfa-indumentaria.png",
+        logo: "/assets/sponsors/alfa-indumentaria.png",
         alt: "Logo Sponsor 2",
     },
     {
         id: 3,
         name: "Sponsor 3",
-        logo: "/public/assets/sponsors/fulbito-store.png",
+        logo: "/assets/sponsors/fulbito-store.png",
         alt: "Logo Sponsor 3",
     },
     {
         id: 4,
         name: "Sponsor 4",
-        logo: "/public/assets/sponsors/todo-fit.png",
+        logo: "/assets/sponsors/todo-fit.png",
         alt: "Logo Sponsor 4",
     },
 ];

@@ -100,7 +100,7 @@ export default function Header() {
                                     className="nav-link"
                                     onClick={() => scrollToSection("buyNumbersSection")}
                                 >
-                                    Comprar Números
+                                    Estado de ventas
                                 </button>
                             </li>
                             <li className="nav-item">

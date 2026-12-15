@@ -1,369 +1,178 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { Link, useSearchParams } from 'react-router-dom'
 
-const BACKEND_URL = "http://localhost:3001"; // Cambiar en producción
-
-// Precios por cantidad
-const PRICES = {
-    1: 100, // Precio de prueba
-    2: 2000,
-    3: 3000,
-    4: 4000,
-    5: 5000,
-    10: 10000,
-};
+const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
 
 export default function BuyNumbersPage() {
-    const navigate = useNavigate();
-    const [formData, setFormData] = useState({
-        name: "",
-        email: "",
-        phone: "",
-        quantity: 1,
-    });
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [preferenceId, setPreferenceId] = useState(null);
-    const [paymentStatus, setPaymentStatus] = useState(null); // null, "pending", "paid", "error"
-    const [assignedNumbers, setAssignedNumbers] = useState([]);
-    const [checkingPayment, setCheckingPayment] = useState(false);
+  const [searchParams] = useSearchParams()
+  const orderId = searchParams.get('order')
+  const [config, setConfig] = useState(null)
+  const [configError, setConfigError] = useState('')
+  const [form, setForm] = useState({ name: '', email: '', phone: '', quantity: '' })
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const [orderStatus, setOrderStatus] = useState(null)
+  const [statusError, setStatusError] = useState('')
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value,
-        }));
-    };
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/raffle-config', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error('No pudimos cargar las opciones de compra.')
+        return response.json()
+      })
+      .then(setConfig)
+      .catch((error) => {
+        if (error.name !== 'AbortError') setConfigError(error.message)
+      })
+    return () => controller.abort()
+  }, [])
 
-    // Crear preferencia de pago
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setIsSubmitting(true);
+  const refreshOrderStatus = useCallback(async () => {
+    if (!orderId) return
+    try {
+      setStatusError('')
+      const response = await fetch(`/api/payment-status/${encodeURIComponent(orderId)}`)
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'No pudimos consultar el estado de la compra.')
+      setOrderStatus(result)
+    } catch (error) {
+      setStatusError(error.message)
+    }
+  }, [orderId])
 
-        try {
-            const response = await fetch(`${BACKEND_URL}/api/create-preference`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone,
-                    quantity: parseInt(formData.quantity),
-                }),
-            });
+  useEffect(() => {
+    const settled = ['paid', 'payment_not_approved', 'needs_refund'].includes(orderStatus?.status)
+    if (!orderId || settled) return undefined
+    const initialTimeout = window.setTimeout(refreshOrderStatus, 0)
+    const intervalId = window.setInterval(refreshOrderStatus, 5000)
+    return () => {
+      window.clearTimeout(initialTimeout)
+      window.clearInterval(intervalId)
+    }
+  }, [orderId, orderStatus?.status, refreshOrderStatus])
 
-            const data = await response.json();
-
-            if (data.initPoint) {
-                setPreferenceId(data.preferenceId);
-                setPaymentStatus("pending");
-
-                // Redirigir a MercadoPago
-                window.location.href = data.initPoint;
-            } else {
-                alert("Error al crear el pago. Intentá nuevamente.");
-            }
-        } catch (error) {
-            console.error("Error:", error);
-            alert("Error al procesar el pago. Intentá nuevamente.");
-            setPaymentStatus("error");
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
-    // Verificar estado del pago
-    useEffect(() => {
-        if (!preferenceId || paymentStatus !== "pending") return;
-
-        const checkPaymentStatus = async () => {
-            setCheckingPayment(true);
-
-            try {
-                const response = await fetch(`${BACKEND_URL}/api/payment-status/${preferenceId}`);
-                const data = await response.json();
-
-                if (data.status === "paid" && data.numbers.length > 0) {
-                    setPaymentStatus("paid");
-                    setAssignedNumbers(data.numbers);
-                } else if (data.status === "rejected") {
-                    setPaymentStatus("error");
-                }
-            } catch (error) {
-                console.error("Error al verificar pago:", error);
-            } finally {
-                setCheckingPayment(false);
-            }
-        };
-
-        // Verificar inmediatamente
-        checkPaymentStatus();
-
-        // Verificar cada 5 segundos
-        const interval = setInterval(checkPaymentStatus, 5000);
-
-        return () => clearInterval(interval);
-    }, [preferenceId, paymentStatus]);
-
-    // =====================================================
-    // PANTALLA: Pago exitoso
-    // =====================================================
-    if (paymentStatus === "paid") {
-        return (
-            <section className="purchase-success-section">
-                <div className="container">
-                    <div className="row justify-content-center">
-                        <div className="col-lg-8">
-                            <motion.div
-                                className="purchase-success-card text-center"
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                <span className="success-icon">
-                                    <i className="fas fa-check-circle"></i>
-                                </span>
-                                <h2>¡Pago aprobado!</h2>
-                                <p>Tu participación ha sido confirmada</p>
-
-                                <div className="assigned-numbers">
-                                    <h3>Tus números de la suerte:</h3>
-                                    <div className="numbers-grid">
-                                        {assignedNumbers.map((number) => (
-                                            <span key={number} className="number-badge">
-                                                {String(number).padStart(4, "0")}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="payment-info mt-4">
-                                    <p className="text-muted">
-                                        Te enviamos un email con los detalles de tu compra.
-                                    </p>
-                                    <button
-                                        className="buy-page-btn mt-3"
-                                        onClick={() => navigate("/")}
-                                    >
-                                        Volver al inicio
-                                    </button>
-                                </div>
-                            </motion.div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        );
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!config?.enabled) return
+    setSubmitting(true)
+    setSubmitError('')
+    const payload = { ...form, quantity: Number(form.quantity) }
+    const payloadKey = JSON.stringify(payload)
+    let idempotencyKey = sessionStorage.getItem('raffle-idempotency-key')
+    if (sessionStorage.getItem('raffle-idempotency-payload') !== payloadKey || !idempotencyKey) {
+      idempotencyKey = crypto.randomUUID()
+      sessionStorage.setItem('raffle-idempotency-key', idempotencyKey)
+      sessionStorage.setItem('raffle-idempotency-payload', payloadKey)
     }
 
-    // =====================================================
-    // PANTALLA: Esperando pago
-    // =====================================================
-    if (paymentStatus === "pending") {
-        return (
-            <section className="purchase-pending-section">
-                <div className="container">
-                    <div className="row justify-content-center">
-                        <div className="col-lg-8">
-                            <motion.div
-                                className="purchase-pending-card text-center"
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                <span className="pending-icon">
-                                    <i className="fas fa-clock"></i>
-                                </span>
-                                <h2>Esperando pago...</h2>
-                                <p>Estamos verificando tu pago en MercadoPago</p>
-
-                                <div className="spinner-border text-light mt-3" role="status">
-                                    <span className="visually-hidden">Verificando...</span>
-                                </div>
-
-                                <p className="text-muted mt-3">
-                                    {checkingPayment ? "Verificando pago..." : "Si ya pagaste, esperá unos segundos..."}
-                                </p>
-                            </motion.div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        );
+    try {
+      const response = await fetch('/api/create-preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify(payload),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'No pudimos iniciar el checkout.')
+      window.location.assign(result.checkoutUrl)
+    } catch (error) {
+      setSubmitError(error.message)
+      setSubmitting(false)
     }
+  }
 
-    // =====================================================
-    // PANTALLA: Error
-    // =====================================================
-    if (paymentStatus === "error") {
-        return (
-            <section className="purchase-error-section">
-                <div className="container">
-                    <div className="row justify-content-center">
-                        <div className="col-lg-8">
-                            <motion.div
-                                className="purchase-error-card text-center"
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                <span className="error-icon">
-                                    <i className="fas fa-times-circle"></i>
-                                </span>
-                                <h2>Error en el pago</h2>
-                                <p>No se pudo completar la compra</p>
+  const selectedOption = config?.quantities?.find((option) => String(option.quantity) === form.quantity)
 
-                                <button
-                                    className="buy-page-btn mt-3"
-                                    onClick={() => setPaymentStatus(null)}
-                                >
-                                    Intentar nuevamente
-                                </button>
-                            </motion.div>
+  return (
+    <section className="buy-page-section">
+      <div className="container">
+        <div className="row justify-content-center">
+          <div className="col-lg-8">
+            <motion.div
+              className="buy-page-header text-center"
+              initial={{ opacity: 0, y: -24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <span className="buy-page-eyebrow">Compra online</span>
+              <h1 className="buy-page-title">Números para participar</h1>
+              <p className="buy-page-subtitle" role="status">
+                {configError || (config?.enabled
+                  ? 'Completá tus datos para continuar al checkout seguro de Mercado Pago.'
+                  : 'La compra todavía no está disponible. Volvé a consultar más adelante.')}
+              </p>
+            </motion.div>
+
+            {orderId ? (
+              <div className="purchase-success-section">
+                <div className="purchase-success-card text-center">
+                  <h2>Estado de tu compra</h2>
+                  {!orderStatus && !statusError && <p role="status">Consultando el pago…</p>}
+                  {statusError && <p role="alert">{statusError}</p>}
+                  {orderStatus && (
+                    <>
+                      <p role="status">
+                        {orderStatus.status === 'paid' ? 'Pago aprobado.' :
+                          orderStatus.status === 'needs_refund' ? 'El pago fue recibido y requiere revisión del organizador.' :
+                            orderStatus.status === 'payment_not_approved' ? 'El pago no fue aprobado.' :
+                              'El pago sigue pendiente de confirmación.'}
+                      </p>
+                      {orderStatus.assignedNumbers?.length > 0 && (
+                        <div className="assigned-numbers">
+                          <h3>Tus números</h3>
+                          <div className="numbers-grid">
+                            {orderStatus.assignedNumbers.map((number) => <span className="number-badge" key={number}>{number}</span>)}
+                          </div>
                         </div>
-                    </div>
+                      )}
+                    </>
+                  )}
+                  <button className="buy-page-btn mt-3" type="button" onClick={refreshOrderStatus}>Actualizar estado</button>
                 </div>
-            </section>
-        );
-    }
-
-    // =====================================================
-    // PANTALLA: Formulario de compra
-    // =====================================================
-    return (
-        <section className="buy-page-section">
-            <div className="container">
-                <div className="row justify-content-center">
-                    <div className="col-lg-8">
-                        <motion.div
-                            className="buy-page-header text-center"
-                            initial={{ opacity: 0, y: -30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                        >
-                            <span className="buy-page-eyebrow">Participá ahora</span>
-                            <h1 className="buy-page-title">Compra de Números</h1>
-                            <p className="buy-page-subtitle">
-                                Completá el formulario y participá del próximo sorteo
-                            </p>
-                        </motion.div>
-
-                        <motion.div
-                            className="buy-page-form-wrapper"
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, delay: 0.3 }}
-                        >
-                            <form onSubmit={handleSubmit}>
-                                <div className="row g-4">
-                                    {/* Nombre */}
-                                    <div className="col-md-6">
-                                        <label className="form-label">Nombre completo</label>
-                                        <input
-                                            type="text"
-                                            name="name"
-                                            value={formData.name}
-                                            onChange={handleChange}
-                                            className="form-control"
-                                            required
-                                            placeholder="Tu nombre"
-                                            disabled={isSubmitting}
-                                        />
-                                    </div>
-
-                                    {/* Email */}
-                                    <div className="col-md-6">
-                                        <label className="form-label">Email</label>
-                                        <input
-                                            type="email"
-                                            name="email"
-                                            value={formData.email}
-                                            onChange={handleChange}
-                                            className="form-control"
-                                            required
-                                            placeholder="tucorreo@email.com"
-                                            disabled={isSubmitting}
-                                        />
-                                    </div>
-
-                                    {/* Teléfono */}
-                                    <div className="col-md-6">
-                                        <label className="form-label">Teléfono</label>
-                                        <input
-                                            type="tel"
-                                            name="phone"
-                                            value={formData.phone}
-                                            onChange={handleChange}
-                                            className="form-control"
-                                            required
-                                            placeholder="Tu teléfono"
-                                            disabled={isSubmitting}
-                                        />
-                                    </div>
-
-                                    {/* Cantidad */}
-                                    <div className="col-md-6">
-                                        <label className="form-label">Cantidad de números</label>
-                                        <select
-                                            name="quantity"
-                                            value={formData.quantity}
-                                            onChange={handleChange}
-                                            className="form-control"
-                                            required
-                                            disabled={isSubmitting}
-                                        >
-                                            {Object.keys(PRICES).map(num => (
-                                                <option key={num} value={num}>
-                                                    {num} {num === "1" ? "número" : "números"} - ${PRICES[num]}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
-
-                                    {/* Resumen */}
-                                    <div className="col-12">
-                                        <div className="purchase-summary">
-                                            <h3>Resumen de compra</h3>
-                                            <p>
-                                                Cantidad: {formData.quantity} {formData.quantity === 1 ? "número" : "números"}
-                                            </p>
-                                            <p>
-                                                Total: ${PRICES[formData.quantity]}
-                                            </p>
-                                            <p className="text-muted">
-                                                * Serás redirigido a MercadoPago para completar el pago
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Botón */}
-                                    <div className="col-12 text-center">
-                                        <motion.button
-                                            type="submit"
-                                            className="buy-page-btn"
-                                            disabled={isSubmitting}
-                                            whileHover={{ scale: 1.03 }}
-                                            whileTap={{ scale: 0.97 }}
-                                        >
-                                            {isSubmitting ? (
-                                                <>
-                                                    <span className="spinner-border spinner-border-sm me-2" />
-                                                    Procesando...
-                                                </>
-                                            ) : (
-                                                "Pagar con MercadoPago"
-                                            )}
-                                        </motion.button>
-                                    </div>
-                                </div>
-                            </form>
-                        </motion.div>
-                    </div>
+              </div>
+            ) : config?.quantities?.length > 0 ? (
+              <form className="buy-page-form-wrapper" onSubmit={handleSubmit}>
+                {!config.enabled && <p className="mb-4" role="status">La compra está pausada mientras se completa la configuración.</p>}
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="buyer-name">Nombre y apellido</label>
+                  <input className="form-control" id="buyer-name" name="name" autoComplete="name" required minLength={2} maxLength={100} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
                 </div>
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="buyer-email">Correo electrónico</label>
+                  <input className="form-control" id="buyer-email" name="email" type="email" autoComplete="email" required maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="buyer-phone">Teléfono</label>
+                  <input className="form-control" id="buyer-phone" name="phone" type="tel" autoComplete="tel" required minLength={6} maxLength={30} value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+                </div>
+                <div className="mb-4">
+                  <label className="form-label" htmlFor="quantity">Cantidad</label>
+                  <select className="form-control" id="quantity" required value={form.quantity} onChange={(event) => setForm({ ...form, quantity: event.target.value })}>
+                    <option value="" disabled>Elegí una opción</option>
+                    {config.quantities.map(({ quantity, amount }) => (
+                      <option key={quantity} value={quantity}>{quantity} {quantity === 1 ? 'número' : 'números'} — {currency.format(amount)}</option>
+                    ))}
+                  </select>
+                </div>
+                {selectedOption && <div className="purchase-summary mb-4"><h3>Resumen</h3><p>{selectedOption.quantity} {selectedOption.quantity === 1 ? 'número' : 'números'}</p><p>Total: {currency.format(selectedOption.amount)}</p></div>}
+                {submitError && <p role="alert">{submitError}</p>}
+                <button className="buy-page-btn w-100" type="submit" disabled={submitting || !form.quantity || !config.enabled}>
+                  {submitting ? 'Conectando con Mercado Pago…' : config.enabled ? 'Continuar al pago' : 'Checkout de prueba no configurado'}
+                </button>
+              </form>
+            ) : (
+              <div className="buy-page-form-wrapper text-center" role="status">
+                <p>{configError ? 'La conexión con el sistema de compra no está disponible en este momento.' : 'La compra todavía no está habilitada.'}</p>
+              </div>
+            )}
+
+            <div className="text-center mt-4">
+              <Link className="buy-page-btn" to="/">Volver al inicio</Link>
             </div>
-        </section>
-    );
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 }

@@ -1,0 +1,70 @@
+.admin-page {
+    min-height: 80vh;
+    padding: 3rem 1rem 5rem;
+    color: #f5f5f5;
+    background: #111;
+
+    h1, h2, p { color: inherit; }
+
+    h1 { margin: 0.25rem 0; font-size: clamp(1.8rem, 4vw, 2.7rem); }
+    h2 { margin: 0 0 1.25rem; font-size: 1.35rem; }
+}
+
+.admin-shell { width: min(1180px, 100%); margin: 0 auto; }
+.admin-topbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.admin-topbar p { margin: 0.5rem 0 0; color: #bbb; }
+.admin-eyebrow { color: #fcd34d; font-size: 0.8rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.admin-topbar__actions, .admin-row-actions, .admin-form__buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 0.65rem; }
+.admin-link, .admin-back { color: #fcd34d; }
+.admin-card { margin-bottom: 1.5rem; padding: clamp(1rem, 3vw, 1.75rem); background: #1b1b1b; border: 1px solid #373737; border-radius: 12px; }
+.admin-login { width: min(460px, 100%); margin: 3rem auto; }
+.admin-login > p { color: #ccc; }
+.admin-back { display: inline-block; margin-top: 1rem; }
+
+.admin-form { display: grid; gap: 1rem; }
+.admin-form--grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-form--inline { grid-template-columns: minmax(180px, 1fr) minmax(160px, 1fr) auto auto; align-items: end; margin-bottom: 2rem; }
+.admin-form label { display: grid; gap: 0.4rem; color: #e6e6e6; font-weight: 600; }
+.admin-form input, .admin-form select, .admin-form textarea {
+    width: 100%; min-height: 44px; padding: 0.65rem 0.75rem; color: #f5f5f5; background: #101010;
+    border: 1px solid #555; border-radius: 6px; font: inherit;
+}
+.admin-form textarea { resize: vertical; }
+.admin-form input:focus, .admin-form select:focus, .admin-form textarea:focus { outline: 2px solid #fbbf24; outline-offset: 1px; }
+.admin-form__wide { grid-column: 1 / -1; }
+.admin-button, .admin-tabs button, .admin-row-actions button {
+    min-height: 42px; padding: 0.65rem 1rem; color: #151515; background: #fbbf24; border: 1px solid #fbbf24;
+    border-radius: 6px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.admin-button:disabled { opacity: 0.6; cursor: wait; }
+.admin-button--secondary { color: #f5f5f5; background: transparent; border-color: #666; }
+.admin-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; overflow-x: auto; }
+.admin-tabs button { color: #eee; background: #222; border-color: #444; white-space: nowrap; }
+.admin-tabs button.active { color: #171717; background: #fbbf24; border-color: #fbbf24; }
+.admin-alert { margin: 0 0 1rem; padding: 0.8rem 1rem; color: #eee; background: #252525; border-radius: 7px; }
+.admin-alert--error { color: #ffd7d7; background: #4b2020; }
+.admin-alert--success { color: #d6ffe0; background: #1d492b; }
+.admin-hint { padding: 0.8rem; color: #f8dea0; background: #3b3018; border-radius: 6px; }
+.admin-list { margin: 0; padding: 0; list-style: none; }
+.admin-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 0; border-top: 1px solid #393939; }
+.admin-list li > span:first-child { display: grid; gap: 0.25rem; }
+.admin-list small { color: #aaa; }
+.admin-row-actions button { min-height: 34px; padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+.admin-row-actions button.danger { color: #ffdddd; background: transparent; border-color: #a64b4b; }
+.admin-list-title { margin-top: 2rem !important; }
+.admin-match-layout { display: grid; grid-template-columns: minmax(300px, 0.9fr) minmax(360px, 1.1fr); gap: 1rem; align-items: start; }
+.admin-match-list li { align-items: flex-start; }
+
+@media (max-width: 850px) {
+    .admin-match-layout { grid-template-columns: 1fr; }
+    .admin-form--inline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .admin-topbar { align-items: flex-start; flex-direction: column; }
+    .admin-form--grid, .admin-form--inline { grid-template-columns: 1fr; }
+    .admin-form__wide { grid-column: auto; }
+    .admin-list li { align-items: flex-start; flex-direction: column; }
+    .admin-match-list li { flex-direction: column; }
+    .admin-row-actions { width: 100%; }
+}

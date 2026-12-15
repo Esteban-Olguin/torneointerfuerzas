@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
 export default function Terms() {
   return (
@@ -6,178 +7,162 @@ export default function Terms() {
       <div className="container">
         <div className="row justify-content-center">
           <div className="col-lg-10">
-            {/* Header */}
             <motion.div
               className="terms-header text-center"
               initial={{ opacity: 0, y: -30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, type: "spring" }}
+              transition={{ duration: 0.6 }}
             >
-              <span className="terms-eyebrow text-uppercase">
-                Información legal
-              </span>
-
-              <h1 className="terms-title">
-                Términos y Condiciones
-              </h1>
-
-              <p className="terms-subtitle">
-                Última actualización: {new Date().toLocaleDateString('es-AR', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
-              </p>
-
-              <div className="terms-divider">
-                <span />
-                <span className="terms-divider-star">✦</span>
-                <span />
-              </div>
+              <span className="terms-eyebrow text-uppercase">Información para participantes</span>
+              <h1 className="terms-title">Términos y condiciones</h1>
+              <p className="terms-subtitle">Actualizado el 30 de noviembre de 2026</p>
+              <div className="terms-divider"><span /><span className="terms-divider-star">✦</span><span /></div>
             </motion.div>
 
-            {/* Contenido */}
             <motion.div
               className="terms-content"
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 }}
+              transition={{ duration: 0.6, delay: 0.15 }}
             >
               <div className="terms-card">
-                <h2>1. Aceptación de los Términos</h2>
+                <h2>1. Aceptación y alcance</h2>
                 <p>
-                  Al acceder y utilizar este sitio web, usted acepta estar
-                  sujeto a estos Términos y Condiciones. Si no está de
-                  acuerdo con alguna parte de estos términos, le
-                  recomendamos que no utilice nuestros servicios.
+                  Estos Términos y Condiciones regulan el acceso y uso del sitio de Torneo
+                  Interfuerzas – Copa Chots y de las funciones que se encuentren disponibles en él.
+                  Al navegar por el sitio, enviar una consulta o participar en una actividad,
+                  aceptás estas condiciones y las reglas particulares que se publiquen para esa
+                  actividad. Si no estás de acuerdo, te pedimos que no utilices las funciones
+                  correspondientes.
+                </p>
+                <p>
+                  Cuando una promoción, torneo o evento tenga bases propias, esas bases completan
+                  estos términos y prevalecen para los aspectos específicos de dicha actividad.
                 </p>
               </div>
 
               <div className="terms-card">
-                <h2>2. Descripción del Servicio</h2>
+                <h2>2. Descripción del sitio y sus servicios</h2>
                 <p>
-                  "Copa Chots" es una plataforma dedicada a la
-                  organización de torneos deportivos de fantasía y
-                  actividades de entretenimiento relacionadas. Nuestros
-                  servicios incluyen:
+                  Copa Chots es una plataforma vinculada a la organización de torneos deportivos,
+                  competencias, actividades de entretenimiento, concursos y promociones. Según la
+                  disponibilidad del sitio, sus funciones pueden incluir información sobre eventos,
+                  formularios de contacto, inscripción o participación, comunicación de resultados y
+                  gestión de participaciones.
                 </p>
+                <p>
+                  La publicación de información general no implica que exista un evento abierto ni
+                  que una inscripción, compra o participación esté confirmada. Solo se considerarán
+                  vigentes las actividades que se anuncien expresamente como disponibles en los
+                  canales oficiales de Copa Chots.
+                </p>
+              </div>
+
+              <div className="terms-card">
+                <h2>3. Reglas particulares de cada actividad</h2>
+                <p>
+                  Antes de inscribirte o participar, revisá las bases publicadas para el evento. Allí
+                  se indicarán, según corresponda, quién lo organiza, fechas y horarios, requisitos
+                  de participación, cupos, precio y forma de pago, premios, método para determinar
+                  resultados, comunicación a las personas ganadoras y modalidad de entrega.
+                </p>
+                <p>
+                  La edad mínima y los requisitos para participar serán los que establezcan las bases
+                  de cada actividad. La persona participante es responsable de leerlos y cumplirlos,
+                  así como de proporcionar información correcta para su inscripción y contacto.
+                </p>
+              </div>
+
+              <div className="terms-card">
+                <h2>4. Inscripciones, pagos y confirmaciones</h2>
+                <p>
+                  Si una actividad habilita una inscripción o compra en línea, el sitio mostrará las
+                  opciones disponibles y el importe correspondiente antes de iniciar el pago. El
+                  procesamiento del pago puede estar a cargo de un proveedor externo, que aplicará
+                  sus propias condiciones y medidas de seguridad.
+                </p>
+                <p>
+                  Una redirección de regreso al sitio o una pantalla de pago no constituye por sí
+                  sola confirmación de la operación. La participación se considerará confirmada
+                  cuando el sistema informe que el pago fue aprobado y registre la participación
+                  correspondiente. Cualquier condición sobre cancelaciones, devoluciones o cambios
+                  se informará en las bases de la actividad y se aplicará conforme a la normativa
+                  vigente.
+                </p>
+              </div>
+
+              <div className="terms-card">
+                <h2>5. Uso aceptable</h2>
+                <p>Al utilizar el sitio, te comprometés a:</p>
                 <ul>
-                  <li>Organización de campeonatos deportivos de fantasía</li>
-                  <li>Organización de torneos y competencias</li>
-                  <li>Programas de concursos y sorteos</li>
-                  <li>Servicios de entretenimiento en formato de concursos</li>
-                  <li>Gestión de participación en eventos deportivos</li>
+                  <li>Usarlo de manera lícita, responsable y de acuerdo con estos términos.</li>
+                  <li>Ingresar información propia, exacta y actualizada.</li>
+                  <li>No suplantar a otra persona ni utilizar sus datos sin autorización.</li>
+                  <li>No intentar acceder a sistemas, datos o cuentas sin autorización.</li>
+                  <li>No interferir con el funcionamiento, seguridad o disponibilidad del sitio.</li>
+                  <li>No copiar ni reutilizar contenidos protegidos sin permiso.</li>
                 </ul>
               </div>
 
               <div className="terms-card">
-                <h2>3. Propiedad Intelectual</h2>
+                <h2>6. Propiedad intelectual</h2>
                 <p>
-                  El nombre "Copa Chots" y todos los elementos asociados
-                  son propiedad de su titular registrado. La marca se
-                  encuentra debidamente registrada ante el Instituto
-                  Nacional de la Propiedad Industrial (INPI) de la
-                  República Argentina.
+                  El nombre Copa Chots, su identidad visual, logotipos, diseños, textos, imágenes y
+                  demás contenidos del sitio pertenecen a sus titulares o se utilizan con la
+                  autorización correspondiente. La marca Copa Chots se encuentra registrada ante el
+                  Instituto Nacional de la Propiedad Industrial (INPI) de la República Argentina.
                 </p>
                 <div className="terms-info-box">
                   <span className="terms-info-icon" aria-hidden="true">®</span>
                   <div>
-                    <strong>Marca Registrada</strong>
+                    <strong>Uso de contenidos</strong>
                     <p>
-                      Todos los derechos de propiedad intelectual
-                      están reservados. Queda prohibida la
-                      reproducción, distribución o uso no autorizado
-                      de la marca sin consentimiento previo.
+                      Salvo autorización previa o permiso previsto por la ley, no está permitido
+                      reproducir, distribuir, modificar o utilizar estos elementos con fines
+                      comerciales.
                     </p>
                   </div>
                 </div>
               </div>
 
               <div className="terms-card">
-                <h2>4. Uso del Sitio Web</h2>
+                <h2>7. Disponibilidad y servicios de terceros</h2>
                 <p>
-                  Los usuarios se comprometen a utilizar este sitio web
-                  de manera responsable y conforme a la ley. Está
-                  prohibido:
+                  Procuramos mantener el sitio disponible y la información actualizada. Sin embargo,
+                  pueden producirse interrupciones por mantenimiento, fallas de conexión, incidentes
+                  técnicos o circunstancias ajenas a la organización. Algunas funciones dependen de
+                  proveedores externos, cuyos servicios se rigen también por sus propios términos.
                 </p>
-                <ul>
-                  <li>Utilizar el sitio para fines ilegales o no autorizados</li>
-                  <li>Intentar acceder a información restringida</li>
-                  <li>Interferir con el funcionamiento normal del sitio</li>
-                  <li>Utilizar contenido sin autorización previa</li>
-                  <li>Suplantar la identidad de otros usuarios</li>
-                </ul>
-              </div>
-
-              <div className="terms-card">
-                <h2>5. Participación en Torneos y Sorteos</h2>
                 <p>
-                  La participación en torneos, concursos y sorteos
-                  organizados a través de esta plataforma está sujeta a
-                  las bases y condiciones específicas de cada evento.
-                  Los participantes deben:
-                </p>
-                <ul>
-                  <li>Ser mayores de edad o contar con autorización</li>
-                  <li>Proporcionar información veraz y actualizada</li>
-                  <li>Cumplir con las reglas específicas de cada evento</li>
-                  <li>Aceptar los resultados de manera transparente</li>
-                </ul>
-              </div>
-
-              <div className="terms-card">
-                <h2>6. Responsabilidades del Usuario</h2>
-                <p>
-                  El usuario es responsable de:
-                </p>
-                <ul>
-                  <li>Mantener la confidencialidad de sus datos de acceso</li>
-                  <li>Proporcionar información precisa y actualizada</li>
-                  <li>Utilizar el servicio de manera ética y legal</li>
-                  <li>No realizar actividades que puedan dañar la plataforma</li>
-                </ul>
-              </div>
-
-              <div className="terms-card">
-                <h2>7. Limitación de Responsabilidad</h2>
-                <p>
-                  "Copa Chots" no se hace responsable por:
-                </p>
-                <ul>
-                  <li>Interrupciones temporales del servicio</li>
-                  <li>Errores en la información proporcionada por usuarios</li>
-                  <li>Daños derivados del uso inadecuado de la plataforma</li>
-                  <li>Problemas técnicos fuera de nuestro control</li>
-                </ul>
-              </div>
-
-              <div className="terms-card">
-                <h2>8. Modificaciones de los Términos</h2>
-                <p>
-                  Nos reservamos el derecho de modificar estos Términos y
-                  Condiciones en cualquier momento. Los cambios entrarán
-                  en vigor inmediatamente después de su publicación. Se
-                  recomienda revisar periódicamente este documento.
+                  En la medida permitida por la normativa aplicable, la organización no será
+                  responsable por interrupciones o fallas originadas exclusivamente en servicios de
+                  terceros o circunstancias fuera de su control. Esta disposición no limita los
+                  derechos irrenunciables que pudieran corresponder a las personas usuarias.
                 </p>
               </div>
 
               <div className="terms-card">
-                <h2>9. Legislación Aplicable</h2>
+                <h2>8. Cambios en el sitio y en estos términos</h2>
                 <p>
-                  Estos Términos y Condiciones se rigen por las leyes de
-                  la República Argentina. Cualquier controversia será
-                  sometida a la jurisdicción de los tribunales
-                  competentes.
+                  Las funciones del sitio y estos Términos y Condiciones pueden actualizarse para
+                  reflejar cambios en los servicios, mejorar la información o cumplir requisitos
+                  operativos. La versión vigente estará publicada en esta página con su fecha de
+                  actualización. Los cambios en las bases de un evento se comunicarán de acuerdo con
+                  las condiciones de esa actividad y la normativa aplicable.
                 </p>
               </div>
 
               <div className="terms-card">
-                <h2>10. Contacto</h2>
+                <h2>9. Legislación aplicable y consultas</h2>
                 <p>
-                  Para consultas relacionadas con estos Términos y
-                  Condiciones, puede contactarnos a través de nuestros
-                  canales oficiales disponibles en la sección de
-                  contacto.
+                  Estos términos se interpretan conforme a las leyes de la República Argentina. Las
+                  controversias se someterán a los tribunales competentes, respetando las normas
+                  imperativas de protección al consumidor y cualquier otra regla de jurisdicción que
+                  resulte aplicable.
+                </p>
+                <p>
+                  Para realizar una consulta sobre estos términos, podés utilizar el
+                  <Link to="/" state={{ scrollTo: "contactSection" }}> formulario de contacto</Link> del sitio.
                 </p>
               </div>
             </motion.div>

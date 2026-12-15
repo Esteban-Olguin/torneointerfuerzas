@@ -1,80 +1,74 @@
 import { NavLink } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 export default function Hero() {
+    const reduceMotion = useReducedMotion();
+    const reveal = (delay = 0) => ({
+        initial: reduceMotion ? false : { opacity: 0, y: 24 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: reduceMotion ? 0 : 0.7, delay, ease: [0.22, 1, 0.36, 1] },
+    });
+
     return (
-        <section id="heroSection" className="hero-section">
-            <div className="container">
-                <div className="row justify-content-center align-items-center">
-                    {/* Columna centrada */}
-                    <div className="col-lg-10">
-                        <div className="hero-header text-center">
-                            {/* Subtítulo animado */}
-                            <motion.span
-                                className="hero-eyebrow"
-                                initial={{ opacity: 0, y: -30 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ type: "spring", duration: 0.8 }}
-                            >
-                                Torneo Interfuerzas
-                            </motion.span>
+        <section id="heroSection" className="hero-section" aria-labelledby="hero-title">
+            <div className="hero-backdrop" aria-hidden="true" />
+            <div className="hero-glow hero-glow--purple" aria-hidden="true" />
+            <div className="hero-glow hero-glow--gold" aria-hidden="true" />
 
-                            {/* Título animado */}
-                            <motion.h1
-                                className="hero-title"
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
-                            >
-                                Copa Chots
-                            </motion.h1>
+            <div className="container hero-container">
+                <div className="hero-layout">
+                    <div className="hero-copy">
+                        <motion.div className="hero-kicker" {...reveal(0.05)}>
+                            <span className="hero-kicker__line" />
+                            Torneo Interfuerzas
+                        </motion.div>
 
-                            {/* Descripción animada */}
-                            <motion.p
-                                className="hero-subtitle"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ delay: 0.5, duration: 0.8 }}
-                            >
-                                ¡El torneo que une nuestras fuerzas!
-                            </motion.p>
+                        <motion.h1 id="hero-title" className="hero-title" {...reveal(0.14)}>
+                            Copa <span>Chots</span>
+                        </motion.h1>
 
-                            <motion.p
-                                className="hero-text"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                transition={{ delay: 0.7, duration: 0.8 }}
-                            >
-                                Participá y ganá increíbles premios.
-                            </motion.p>
+                        <motion.p className="hero-subtitle" {...reveal(0.24)}>
+                            El torneo que <strong>une nuestras fuerzas.</strong>
+                        </motion.p>
 
-                            {/* Divider decorativo */}
-                            <motion.div
-                                className="hero-divider"
-                                initial={{ opacity: 0, scale: 0 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: 0.9, duration: 0.5 }}
-                            >
-                                <span />
-                                <span className="hero-divider-star">✦</span>
-                                <span />
-                            </motion.div>
+                        <motion.p className="hero-text" {...reveal(0.32)}>
+                            Fútbol, pasión y camaradería. Viví cada fecha y acompañá a tu equipo.
+                        </motion.p>
 
-                            {/* Botón animado */}
-                            <motion.div
-                                className="hero-actions"
-                                initial={{ opacity: 0, y: 30 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 1.2, type: "spring", stiffness: 120 }}
-                            >
-                                <NavLink to="/sorteo" className="hero-btn">
-                                    Comprar Números <i className="fas fa-ticket-alt hero-btn-icon"></i>
-                                </NavLink>
-                            </motion.div>
-                        </div>
+                        <motion.div className="hero-actions" {...reveal(0.4)}>
+                            <NavLink to="/comprar" className="hero-btn">
+                                <span>Ver rifas y premios</span>
+                                <i className="fas fa-arrow-right" aria-hidden="true" />
+                            </NavLink>
+                            <a href="#calendarSection" className="hero-link-secondary">
+                                Conocé el torneo <i className="fas fa-chevron-down" aria-hidden="true" />
+                            </a>
+                        </motion.div>
+
+                        <motion.div className="hero-values" {...reveal(0.5)} aria-label="Fútbol, comunidad y competencia">
+                            <span>Fútbol</span><i aria-hidden="true" />
+                            <span>Comunidad</span><i aria-hidden="true" />
+                            <span>Competencia</span>
+                        </motion.div>
                     </div>
+
+                    <motion.div className="hero-emblem" {...reveal(0.22)} aria-label="Escudo de Copa Chots">
+                        <div className="hero-emblem__halo" aria-hidden="true" />
+                        <div className="hero-emblem__frame">
+                            <img
+                                src="/assets/logos/copa_chots-logo.png"
+                                alt="Escudo del Torneo Interfuerzas Copa Chots"
+                                fetchPriority="high"
+                            />
+                        </div>
+                        <span className="hero-emblem__caption">La pasión se juega en equipo</span>
+                    </motion.div>
                 </div>
             </div>
+
+            <a href="#statsSection" className="hero-scroll" aria-label="Desplazarse para conocer el torneo">
+                <span>Descubrí Copa Chots</span><i className="fas fa-arrow-down" aria-hidden="true" />
+            </a>
         </section>
     );
 }

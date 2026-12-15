@@ -72,14 +72,14 @@ export default function BuyNumbers() {
                             transition={{ duration: 0.8, type: "spring" }}
                             viewport={{ once: true }}
                         >
-                            <span className="buy-eyebrow">Participá ahora</span>
+                            <span className="buy-eyebrow">Estado de ventas</span>
 
                             <h2 className="buy-title">
-                                Compra de Números
+                                Números para participar
                             </h2>
 
                             <p className="buy-subtitle">
-                                ¡Participá del Sorteo y gana increíbles premios!
+                                Las compras online todavía no están habilitadas.
                             </p>
 
                             <div className="buy-divider">
@@ -114,7 +114,7 @@ export default function BuyNumbers() {
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                             >
-                                Comprar Ahora
+                                Ver estado de ventas
                             </motion.button>
                         </motion.div>
                     </div>

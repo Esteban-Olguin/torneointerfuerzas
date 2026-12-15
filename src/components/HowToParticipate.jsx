@@ -4,22 +4,22 @@ import { motion } from "framer-motion";
 const stepsData = [
     {
         id: 1,
-        title: "Elegí tu número",
-        description: "Seleccioná el número de la suerte con el que querés participar en el próximo sorteo.",
+        title: "Elegí cuántos números comprar",
+        description: "Completá tus datos y seleccioná la cantidad de números para participar.",
         icon: "fas fa-bullseye",
         color: "#8b5cf6",
     },
     {
         id: 2,
-        title: "Realizá el pago",
-        description: "Pagá de forma segura a través de nuestros medios habilitados y confirmá tu participación.",
+        title: "Completá el pago cuando se habilite",
+        description: "Los medios de pago y las condiciones se informarán antes de abrir las ventas.",
         icon: "fas fa-credit-card",
         color: "#fbbf24",
     },
     {
         id: 3,
-        title: "Recibí tu comprobante",
-        description: "Te enviaremos un comprobante digital con tu número para que tengas total tranquilidad.",
+        title: "Recibí tus números",
+        description: "Después de confirmar el pago, el sistema asigna tus números al azar.",
         icon: "fas fa-envelope-open-text",
         color: "#10b981",
     },
@@ -135,7 +135,7 @@ export default function HowToParticipate() {
                                     }
                                 }}
                             >
-                                Comprar Números Ahora
+                                Ver estado de ventas
                             </button>
                         </motion.div>
                     </div>

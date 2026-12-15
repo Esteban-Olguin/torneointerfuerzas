@@ -55,7 +55,7 @@ export default function About() {
                         >
                             <div className="about-image-wrapper">
                                 <img
-                                    src="/public/assets/img/jugadores_IA.png"
+                                    src="/assets/img/jugadores_IA.png"
                                     alt="Jugadores de fútbol"
                                     className="about-image"
                                     loading="lazy"

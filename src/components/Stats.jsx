@@ -39,6 +39,9 @@ function AnimatedNumber({ value, prefix = "", suffix = "" }) {
     const elementRef = useRef(null);
 
     useEffect(() => {
+        const element = elementRef.current;
+        if (!element) return;
+
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries[0].isIntersecting) {
@@ -51,14 +54,10 @@ function AnimatedNumber({ value, prefix = "", suffix = "" }) {
             }
         );
 
-        if (elementRef.current) {
-            observer.observe(elementRef.current);
-        }
+        observer.observe(element);
 
         return () => {
-            if (elementRef.current) {
-                observer.unobserve(elementRef.current);
-            }
+            observer.unobserve(element);
         };
     }, []);
 

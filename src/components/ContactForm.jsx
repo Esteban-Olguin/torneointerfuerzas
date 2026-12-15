@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "../services/firebaseConfig";
 import emailjs from '@emailjs/browser';
@@ -16,7 +17,8 @@ export default function ContactForm() {
         message: "",
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitStatus, setSubmitStatus] = useState(null); // null, "success", "error"
+    const [submitStatus, setSubmitStatus] = useState(null);
+    const [website, setWebsite] = useState("");
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -28,47 +30,66 @@ export default function ContactForm() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (website) return;
+
+        const name = formData.name.trim();
+        const email = formData.email.trim();
+        const message = formData.message.trim();
+        if (name.length < 2 || email.length === 0 || message.length < 10) {
+            setSubmitStatus("validation-error");
+            return;
+        }
+
         setIsSubmitting(true);
         setSubmitStatus(null);
 
+        let results;
         try {
-            // 1. Guardar en Firestore
-            const firestorePromise = addDoc(collection(db, "contactMessages"), {
-                name: formData.name.trim(),
-                email: formData.email.trim(),
-                message: formData.message.trim(),
-                createdAt: serverTimestamp(),
-                read: false,
-            });
-
-            // 2. Enviar email con EmailJS
-            const emailPromise = emailjs.send(
-                EMAILJS_SERVICE_ID,
-                EMAILJS_TEMPLATE_ID,
-                {
-                    from_name: formData.name,
-                    from_email: formData.email,
-                    message: formData.message,
-                },
-                EMAILJS_PUBLIC_KEY
-            );
-
-            // Ejecutar ambas promesas en paralelo
-            await Promise.all([firestorePromise, emailPromise]);
-
-            setSubmitStatus("success");
-            setFormData({ name: "", email: "", message: "" });
-
-            // Resetear el estado después de 5 segundos
-            setTimeout(() => {
-                setSubmitStatus(null);
-            }, 5000);
+            results = await Promise.allSettled([
+                addDoc(collection(db, "contactMessages"), {
+                    name,
+                    email,
+                    message,
+                    createdAt: serverTimestamp(),
+                    read: false,
+                }),
+                emailjs.send(
+                    EMAILJS_SERVICE_ID,
+                    EMAILJS_TEMPLATE_ID,
+                    {
+                        from_name: name,
+                        from_email: email,
+                        message,
+                    },
+                    EMAILJS_PUBLIC_KEY
+                ),
+            ]);
         } catch (error) {
-            console.error("Error al enviar el formulario:", error);
+            console.error("No se pudieron iniciar las operaciones del formulario.", error);
             setSubmitStatus("error");
-        } finally {
             setIsSubmitting(false);
+            return;
         }
+        const [firestoreResult, emailResult] = results;
+
+        if (firestoreResult.status === "fulfilled") {
+            setFormData({ name: "", email: "", message: "" });
+            if (emailResult.status === "fulfilled") {
+                setSubmitStatus("success");
+            } else {
+                console.error("No se pudo enviar el aviso por correo.", emailResult.reason);
+                setSubmitStatus("saved-email-error");
+            }
+        } else {
+            console.error("No se pudo guardar el mensaje de contacto.", firestoreResult.reason);
+            if (emailResult.status === "fulfilled") {
+                setSubmitStatus("email-only");
+            } else {
+                console.error("Tampoco se pudo enviar el aviso por correo.", emailResult.reason);
+                setSubmitStatus("error");
+            }
+        }
+        setIsSubmitting(false);
     };
 
     return (
@@ -113,6 +134,21 @@ export default function ContactForm() {
                             viewport={{ once: true }}
                         >
                             <form onSubmit={handleSubmit} className="contact-form">
+                                <div
+                                    aria-hidden="true"
+                                    style={{ position: "absolute", left: "-10000px" }}
+                                >
+                                    <label htmlFor="website">Dejá este campo vacío</label>
+                                    <input
+                                        id="website"
+                                        name="website"
+                                        type="text"
+                                        tabIndex={-1}
+                                        autoComplete="off"
+                                        value={website}
+                                        onChange={(event) => setWebsite(event.target.value)}
+                                    />
+                                </div>
                                 <div className="row g-4">
                                     {/* Campo Nombre */}
                                     <div className="col-md-6">
@@ -131,6 +167,7 @@ export default function ContactForm() {
                                                 required
                                                 minLength="2"
                                                 maxLength="100"
+                                                autoComplete="name"
                                                 disabled={isSubmitting}
                                             />
                                         </div>
@@ -151,6 +188,8 @@ export default function ContactForm() {
                                                 className="form-control"
                                                 placeholder="tucorreo@email.com"
                                                 required
+                                                maxLength="254"
+                                                autoComplete="email"
                                                 disabled={isSubmitting}
                                             />
                                         </div>
@@ -180,6 +219,12 @@ export default function ContactForm() {
 
                                     {/* Botón de envío */}
                                     <div className="col-12 text-center">
+                                        <p className="small text-light mb-3">
+                                            Usaremos estos datos para responder tu consulta.{" "}
+                                            <Link to="/privacidad" className="text-light text-decoration-underline">
+                                                Leé nuestra política de privacidad.
+                                            </Link>
+                                        </p>
                                         <motion.button
                                             type="submit"
                                             className="contact-btn"
@@ -203,7 +248,7 @@ export default function ContactForm() {
                                     </div>
 
                                     {/* Mensajes de estado */}
-                                    {submitStatus === "success" && (
+                                    {(submitStatus === "success" || submitStatus === "saved-email-error") && (
                                         <div className="col-12">
                                             <motion.div
                                                 className="contact-alert contact-alert-success"
@@ -215,14 +260,20 @@ export default function ContactForm() {
                                                     <i className="fas fa-check"></i>
                                                 </span>
                                                 <div>
-                                                    <strong>¡Mensaje enviado!</strong>
-                                                    <p>Te responderemos a la brevedad.</p>
+                                                    <strong>
+                                                        {submitStatus === "success" ? "¡Mensaje recibido!" : "Guardamos tu mensaje"}
+                                                    </strong>
+                                                    <p>
+                                                        {submitStatus === "success"
+                                                            ? "Te responderemos a la brevedad."
+                                                            : "El aviso por correo falló, pero tu mensaje quedó registrado."}
+                                                    </p>
                                                 </div>
                                             </motion.div>
                                         </div>
                                     )}
 
-                                    {submitStatus === "error" && (
+                                    {(submitStatus === "error" || submitStatus === "email-only" || submitStatus === "validation-error") && (
                                         <div className="col-12">
                                             <motion.div
                                                 className="contact-alert contact-alert-error"
@@ -234,8 +285,20 @@ export default function ContactForm() {
                                                     <i className="fas fa-exclamation"></i>
                                                 </span>
                                                 <div>
-                                                    <strong>Error al enviar</strong>
-                                                    <p>Intentá nuevamente más tarde.</p>
+                                                    <strong>
+                                                        {submitStatus === "email-only"
+                                                            ? "Aviso enviado; registro pendiente"
+                                                            : submitStatus === "validation-error"
+                                                                ? "Revisá los datos"
+                                                                : "No pudimos procesar el mensaje"}
+                                                    </strong>
+                                                    <p>
+                                                        {submitStatus === "email-only"
+                                                            ? "El correo salió, pero no pudimos guardar el mensaje. Escribinos nuevamente más tarde."
+                                                            : submitStatus === "validation-error"
+                                                                ? "Ingresá un nombre válido y un mensaje de al menos 10 caracteres."
+                                                                : "No se pudo guardar ni enviar. Intentá nuevamente más tarde."}
+                                                    </p>
                                                 </div>
                                             </motion.div>
                                         </div>
