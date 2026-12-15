@@ -4,27 +4,27 @@ import { motion } from "framer-motion";
 const sponsorsData = [
     {
         id: 1,
-        name: "Sponsor 1",
+        name: "FD Aberturas",
         logo: "/assets/sponsors/fd-aberturas.png",
-        alt: "Logo Sponsor 1",
+        alt: "Logo de FD Aberturas",
     },
     {
         id: 2,
-        name: "Sponsor 2",
+        name: "Alfa Indumentaria",
         logo: "/assets/sponsors/alfa-indumentaria.png",
-        alt: "Logo Sponsor 2",
+        alt: "Logo de Alfa Indumentaria",
     },
     {
         id: 3,
-        name: "Sponsor 3",
+        name: "Fulbito Store",
         logo: "/assets/sponsors/fulbito-store.png",
-        alt: "Logo Sponsor 3",
+        alt: "Logo de Fulbito Store",
     },
     {
         id: 4,
-        name: "Sponsor 4",
+        name: "Todo Fit",
         logo: "/assets/sponsors/todo-fit.png",
-        alt: "Logo Sponsor 4",
+        alt: "Logo de Todo Fit",
     },
 ];
 

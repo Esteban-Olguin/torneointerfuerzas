@@ -24,8 +24,12 @@
     // =====================================================
 
     .stat-card {
+        display: block;
+        height: 100%;
         position: relative;
         text-align: center;
+        text-decoration: none;
+        color: inherit;
         padding: $m-2 $m-1-5;
         background: rgba(27, 21, 48, 0.8);
         border: 1px solid var(--stats-border);
@@ -35,6 +39,11 @@
             transform 0.3s ease,
             box-shadow 0.3s ease,
             border-color 0.3s ease;
+
+        &:focus-visible {
+            outline: 2px solid var(--stats-accent-light);
+            outline-offset: 3px;
+        }
 
         &:hover {
             transform: translateY(-5px);

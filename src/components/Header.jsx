@@ -3,9 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const navItems = [
     { id: "heroSection", label: "Inicio" },
+    { id: "calendarSection", label: "Partidos" },
+    { id: "buyNumbersSection", label: "Sorteos" },
     { id: "aboutSection", label: "Sobre el torneo" },
-    { id: "buyNumbersSection", label: "Estado de ventas" },
-    { id: "calendarSection", label: "Calendario" },
     { id: "contactSection", label: "Contacto" },
 ];
 
@@ -112,7 +112,7 @@ export default function Header() {
                         </div>
 
                         <Link to="/comprar" className="header-cta" onClick={closeMenu}>
-                            Ver rifas
+                            Comprar
                         </Link>
                     </div>
                 </div>

@@ -13,29 +13,29 @@ import ContactForm from '../components/ContactForm.jsx'
 function Home() {
     return (
         <>
-            {/* 1. IMPACTO INICIAL - Captar atención */}
+            {/* 1. IMPACTO INICIAL - Partidos y sorteos */}
             <Hero />
 
-            {/* 2. PRUEBA SOCIAL INMEDIATA - Generar confianza */}
+            {/* 2. ACCESOS RÁPIDOS - Pilares del torneo */}
             <Stats />
 
-            {/* 3. CONTEXTO - Explicar qué es */}
-            <About />
-
-            {/* 4. FACILIDAD - Mostrar que es simple */}
-            <HowToParticipate />
-
-            {/* 5. ACCIÓN PRINCIPAL - Comprar */}
-            <BuyNumbers />
-
-            {/* 6. INFORMACIÓN COMPLEMENTARIA - Calendario */}
+            {/* 3. FUNCIÓN PRINCIPAL - Partidos, resultados y tabla de posiciones */}
             <Calendar />
 
-            {/* 7. TRANSPARENCIA - Dónde ver el sorteo */}
-            <WatchPlatforms />
+            {/* 4. SORTEOS Y RIFAS - Estado de ventas y premio */}
+            <BuyNumbers />
 
-            {/* 8. PRUEBA SOCIAL - Ganadores anteriores */}
+            {/* 5. MECÁNICA DE PARTICIPACIÓN - Pasos para comprar */}
+            <HowToParticipate />
+
+            {/* 6. CONTEXTO - Sobre el torneo */}
+            <About />
+
+            {/* 7. PRUEBA SOCIAL - Ganadores anteriores */}
             <WinnersCarousel />
+
+            {/* 8. TRANSPARENCIA - Dónde ver los sorteos en vivo */}
+            <WatchPlatforms />
 
             {/* 9. REFUERZO DE CONFIANZA - Testimonios */}
             <Testimonials />

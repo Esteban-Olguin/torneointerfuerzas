@@ -69,12 +69,12 @@
 
     .nav-link {
         color: var(--header-text);
-        font-weight: $font-medium;
-        font-family: $body-font;
-        font-size: 0.8rem;
-        letter-spacing: 0.08em;
+        font-weight: $font-semi-bold;
+        font-family: var(--body-font);
+        font-size: 0.875rem;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
-        padding: 0.5rem 0.5rem;
+        padding: 0.5rem 0.65rem;
         background: none;
         border: none;
         position: relative;
@@ -187,26 +187,6 @@
 // =============================================================
 // MEDIA QUERIES
 // =============================================================
-
-@media (max-width: 1200px) {
-    .header {
-        .nav-link {
-            font-size: 0.7rem;
-            padding: 0.5rem 0.4rem;
-            letter-spacing: 0.05em;
-        }
-
-        .header-nav {
-            gap: 0.25rem;
-            margin-right: 1.5rem;
-        }
-
-        .header-social {
-            gap: 0.5rem;
-            padding-left: 1rem;
-        }
-    }
-}
 
 @media (max-width: 1199.98px) {
     .header {

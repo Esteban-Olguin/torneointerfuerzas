@@ -1,4 +1,3 @@
-import { NavLink } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
 
 export default function Hero() {
@@ -24,6 +23,7 @@ export default function Hero() {
                         </motion.div>
 
                         <motion.h1 id="hero-title" className="hero-title" {...reveal(0.14)}>
+                            <span className="visually-hidden">Torneo Interfuerzas – </span>
                             Copa <span>Chots</span>
                         </motion.h1>
 
@@ -32,16 +32,16 @@ export default function Hero() {
                         </motion.p>
 
                         <motion.p className="hero-text" {...reveal(0.32)}>
-                            Fútbol, pasión y camaradería. Viví cada fecha y acompañá a tu equipo.
+                            Seguí el fixture, los resultados y la tabla de posiciones, y participá por los premios de nuestros sorteos.
                         </motion.p>
 
                         <motion.div className="hero-actions" {...reveal(0.4)}>
-                            <NavLink to="/comprar" className="hero-btn">
-                                <span>Ver rifas y premios</span>
-                                <i className="fas fa-arrow-right" aria-hidden="true" />
-                            </NavLink>
-                            <a href="#calendarSection" className="hero-link-secondary">
-                                Conocé el torneo <i className="fas fa-chevron-down" aria-hidden="true" />
+                            <a href="#calendarSection" className="hero-btn">
+                                <span>Ver partidos y tabla</span>
+                                <i className="fas fa-futbol" aria-hidden="true" />
+                            </a>
+                            <a href="#buyNumbersSection" className="hero-link-secondary">
+                                Ver rifas y premios <i className="fas fa-arrow-right" aria-hidden="true" />
                             </a>
                         </motion.div>
 

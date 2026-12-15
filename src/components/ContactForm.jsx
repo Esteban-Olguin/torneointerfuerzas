@@ -107,7 +107,7 @@ export default function ContactForm() {
                             viewport={{ once: true }}
                         >
                             <span className="contact-eyebrow text-uppercase">
-                                Contáctanos
+                                Contactanos
                             </span>
 
                             <h2 className="contact-title">
