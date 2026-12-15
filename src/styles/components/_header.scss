@@ -46,7 +46,7 @@
 
     // Contenedor del menú y redes
     .navbar-collapse {
-        @media (min-width: 992px) {
+        @media (min-width: 1200px) {
             display: flex;
             align-items: center;
             justify-content: flex-end;
@@ -62,8 +62,8 @@
         padding: 0;
         list-style: none;
 
-        @media (min-width: 992px) {
-            margin-right: 2rem; // Separación entre menú y redes
+        @media (min-width: 1200px) {
+            margin-right: 1rem;
         }
     }
 
@@ -71,22 +71,36 @@
         color: var(--header-text);
         font-weight: $font-medium;
         font-family: $body-font;
-        font-size: $small-font-size;
+        font-size: 0.8rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         padding: 0.5rem 0.5rem;
         background: none;
         border: none;
+        position: relative;
         cursor: pointer;
         white-space: nowrap;
         transition: color 0.3s ease, text-shadow 0.3s ease;
 
         &:hover,
-        &.active {
+        &.is-active {
             color: var(--header-text-hover);
             text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
             background: none;
         }
+
+        &.is-active::after {
+            content: "";
+            position: absolute;
+            right: 0.5rem;
+            bottom: 0.2rem;
+            left: 0.5rem;
+            height: 2px;
+            background: var(--header-accent);
+            border-radius: 2px;
+        }
+
+        &:focus-visible { outline: 2px solid #c4a3ff; outline-offset: 2px; }
     }
 
     .btn-link {
@@ -94,7 +108,7 @@
         width: 100%;
         text-align: left;
 
-        @media (min-width: 992px) {
+        @media (min-width: 1200px) {
             width: auto;
             text-align: center;
         }
@@ -105,12 +119,35 @@
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding-left: 1.5rem; // Separación del menú
-        border-left: 1px solid var(--header-border); // Línea divisoria sutil
+        justify-content: center;
 
-        @media (min-width: 992px) {
-            margin-left: 0;
+        @media (min-width: 1200px) {
+            margin-left: 0.5rem;
+            padding-left: 1rem;
+            border-left: 1px solid var(--header-border);
         }
+    }
+
+    .header-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        margin-left: 1rem;
+        padding: 0.55rem 0.9rem;
+        color: #19120a;
+        background: linear-gradient(110deg, #ffe083, #f6c648 70%, #e6ad26);
+        border: 1px solid rgba(255, 235, 174, 0.75);
+        border-radius: 5px;
+        font-family: "Anton", sans-serif;
+        font-size: 0.8rem;
+        letter-spacing: 0.06em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: filter 0.2s ease, transform 0.2s ease;
+
+        &:hover, &:focus-visible { color: #19120a; filter: brightness(1.06); transform: translateY(-1px); }
+        &:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     }
 
     .social-link {
@@ -171,7 +208,7 @@
     }
 }
 
-@media (max-width: 992px) {
+@media (max-width: 1199.98px) {
     .header {
         .navbar-collapse {
             background: var(--header-bg);
@@ -202,8 +239,11 @@
 
         .nav-link {
             padding: $m-0-75 $m-1;
-            font-size: $small-font-size;
+            font-size: 0.9rem;
             width: 100%;
+            text-align: left;
+
+            &.is-active::after { right: auto; bottom: 0.35rem; left: $m-1; width: 2.5rem; }
         }
 
         .header-social {
@@ -213,8 +253,9 @@
             margin-top: $m-1;
             padding-top: $m-1;
             padding-left: 0;
-            border-left: none;
             border-top: 1px solid var(--header-border);
         }
+
+        .header-cta { width: 100%; margin: $m-1 0 0; }
     }
 }

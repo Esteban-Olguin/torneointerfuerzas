@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Link, useSearchParams } from 'react-router-dom'
 
 const currency = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 })
+const apiErrorMessage = (error, fallback) => error instanceof TypeError ? fallback : error.message
 
 export default function BuyNumbersPage() {
   const [searchParams] = useSearchParams()
@@ -20,11 +21,11 @@ export default function BuyNumbersPage() {
     fetch('/api/raffle-config', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error('No pudimos cargar las opciones de compra.')
-        return response.json()
+        return response.json().catch(() => ({}))
       })
       .then(setConfig)
       .catch((error) => {
-        if (error.name !== 'AbortError') setConfigError(error.message)
+        if (error.name !== 'AbortError') setConfigError(apiErrorMessage(error, 'No pudimos conectar con el sistema de compra. Volvé a intentarlo más tarde.'))
       })
     return () => controller.abort()
   }, [])
@@ -34,11 +35,11 @@ export default function BuyNumbersPage() {
     try {
       setStatusError('')
       const response = await fetch(`/api/payment-status/${encodeURIComponent(orderId)}`)
-      const result = await response.json()
+      const result = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(result.error || 'No pudimos consultar el estado de la compra.')
       setOrderStatus(result)
     } catch (error) {
-      setStatusError(error.message)
+      setStatusError(apiErrorMessage(error, 'No pudimos conectar con el sistema de compra. Volvé a intentarlo más tarde.'))
     }
   }, [orderId])
 
@@ -73,11 +74,11 @@ export default function BuyNumbersPage() {
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
         body: JSON.stringify(payload),
       })
-      const result = await response.json()
+      const result = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(result.error || 'No pudimos iniciar el checkout.')
       window.location.assign(result.checkoutUrl)
     } catch (error) {
-      setSubmitError(error.message)
+      setSubmitError(apiErrorMessage(error, 'No pudimos conectar con el sistema de compra. Volvé a intentarlo más tarde.'))
       setSubmitting(false)
     }
   }

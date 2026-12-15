@@ -1,156 +1,119 @@
-import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
+const navItems = [
+    { id: "heroSection", label: "Inicio" },
+    { id: "aboutSection", label: "Sobre el torneo" },
+    { id: "buyNumbersSection", label: "Estado de ventas" },
+    { id: "calendarSection", label: "Calendario" },
+    { id: "contactSection", label: "Contacto" },
+];
 
 export default function Header() {
     const navigate = useNavigate();
     const location = useLocation();
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [activeSection, setActiveSection] = useState("");
 
-    // Función para cerrar el menú
-    const closeMenu = () => {
-        const navbarCollapse = document.getElementById("navbarNav");
-        if (navbarCollapse) {
-            // Remover la clase show
-            navbarCollapse.classList.remove("show");
+    const closeMenu = () => setMenuOpen(false);
 
-            // Actualizar el botón hamburguesa
-            const toggler = document.querySelector(".navbar-toggler");
-            if (toggler) {
-                toggler.setAttribute("aria-expanded", "false");
-                toggler.classList.add("collapsed");
-            }
-        }
-    };
-
-    // Cerrar menú cuando cambia la ruta
     useEffect(() => {
-        closeMenu();
+        const sections = navItems
+            .map(({ id }) => document.getElementById(id))
+            .filter(Boolean);
+
+        const updateActiveSection = () => {
+            const marker = Math.min(160, window.innerHeight * 0.25);
+            const current = sections.filter((section) => section.getBoundingClientRect().top <= marker).at(-1);
+            setActiveSection((current || sections[0]).id);
+        };
+
+        const routeFrame = window.requestAnimationFrame(() => {
+            setMenuOpen(false);
+            if (location.pathname === "/" && sections.length) updateActiveSection();
+            else setActiveSection("");
+        });
+
+        if (location.pathname !== "/" || !sections.length) {
+            return () => window.cancelAnimationFrame(routeFrame);
+        }
+
+        window.addEventListener("scroll", updateActiveSection, { passive: true });
+        window.addEventListener("resize", updateActiveSection);
+        return () => {
+            window.cancelAnimationFrame(routeFrame);
+            window.removeEventListener("scroll", updateActiveSection);
+            window.removeEventListener("resize", updateActiveSection);
+        };
     }, [location.pathname]);
 
-    // Función para navegar a secciones
-    const scrollToSection = (sectionId) => {
+    const scrollToSection = (event, sectionId) => {
+        event.preventDefault();
         closeMenu();
 
-        // Si no estamos en la página principal, navegar primero
         if (location.pathname !== "/") {
             navigate("/", { state: { scrollTo: sectionId } });
             return;
         }
 
-        // Si estamos en la página principal, hacer scroll suave
-        setTimeout(() => {
-            const section = document.getElementById(sectionId);
-            if (section) {
-                section.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start",
-                });
-            }
-        }, 300); // Aumentado el delay para asegurar que el menú se cierre
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
     return (
         <header className="header fixed-top">
-            <nav className="navbar navbar-expand-lg navbar-dark py-2 shadow-sm" aria-label="Menú principal">
+            <nav className="navbar navbar-expand-xl navbar-dark py-2 shadow-sm" aria-label="Menú principal">
                 <div className="container">
-                    {/* Logo a la izquierda */}
-                    <NavLink to="/" className="navbar-brand" onClick={closeMenu}>
+                    <Link to="/" className="navbar-brand" onClick={closeMenu} aria-label="Copa Chots, inicio">
                         <img
                             src="/assets/logos/copa_chots-logo.png"
                             alt="Logo Copa Chots"
                             width="50"
                             height="50"
                         />
-                    </NavLink>
+                    </Link>
 
-                    {/* Botón hamburguesa */}
                     <button
                         className="navbar-toggler border-0 shadow-none"
                         type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#navbarNav"
                         aria-controls="navbarNav"
-                        aria-expanded="false"
-                        aria-label="Abrir menú"
+                        aria-expanded={menuOpen}
+                        aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+                        onClick={() => setMenuOpen((open) => !open)}
                     >
-                        <span className="navbar-toggler-icon"></span>
+                        <span className="navbar-toggler-icon" />
                     </button>
 
-                    {/* Menú y redes a la derecha */}
-                    <div className="collapse navbar-collapse" id="navbarNav">
-                        {/* Menú de navegación */}
+                    <div className={`collapse navbar-collapse${menuOpen ? " show" : ""}`} id="navbarNav">
                         <ul className="navbar-nav ms-auto header-nav">
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link"
-                                    onClick={() => scrollToSection("heroSection")}
-                                >
-                                    Inicio
-                                </button>
-                            </li>
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link"
-                                    onClick={() => scrollToSection("aboutSection")}
-                                >
-                                    Sobre el Torneo
-                                </button>
-                            </li>
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link"
-                                    onClick={() => scrollToSection("buyNumbersSection")}
-                                >
-                                    Estado de ventas
-                                </button>
-                            </li>
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link"
-                                    onClick={() => scrollToSection("calendarSection")}
-                                >
-                                    Calendario
-                                </button>
-                            </li>
-                            <li className="nav-item">
-                                <button
-                                    className="nav-link"
-                                    onClick={() => scrollToSection("contactSection")}
-                                >
-                                    Contacto
-                                </button>
-                            </li>
+                            {navItems.map(({ id, label }) => (
+                                <li className="nav-item" key={id}>
+                                    <a
+                                        className={`nav-link${activeSection === id ? " is-active" : ""}`}
+                                        href={location.pathname === "/" ? `#${id}` : `/#${id}`}
+                                        aria-current={activeSection === id ? "location" : undefined}
+                                        onClick={(event) => scrollToSection(event, id)}
+                                    >
+                                        {label}
+                                    </a>
+                                </li>
+                            ))}
                         </ul>
 
-                        {/* Redes sociales */}
-                        <div className="header-social">
-                            <a
-                                href="https://www.instagram.com/torneopolicialf5?utm_source=qr&igsh=NjBtbGVjNjlrOWYy"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="social-link"
-                                aria-label="Instagram"
-                            >
-                                <i className="fab fa-instagram"></i>
+                        <div className="header-social" aria-label="Redes sociales">
+                            <a href="https://www.instagram.com/torneopolicialf5/" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="Instagram">
+                                <i className="fab fa-instagram" aria-hidden="true" />
                             </a>
-                            <a
-                                href="https://www.tiktok.com/@torneointerfuerzas?_r=1&_t=ZS-98dgJw2oxfg"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="social-link"
-                                aria-label="TikTok"
-                            >
-                                <i className="fab fa-tiktok"></i>
+                            <a href="https://www.tiktok.com/@torneointerfuerzas" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="TikTok">
+                                <i className="fab fa-tiktok" aria-hidden="true" />
                             </a>
-                            <a
-                                href="https://youtube.com/@diegobenitez8266?si=XRMXC60QlIOvTZlx"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="social-link"
-                                aria-label="YouTube"
-                            >
-                                <i className="fab fa-youtube"></i>
+                            <a href="https://youtube.com/@diegobenitez8266" target="_blank" rel="noopener noreferrer" className="social-link" aria-label="YouTube">
+                                <i className="fab fa-youtube" aria-hidden="true" />
                             </a>
                         </div>
+
+                        <Link to="/comprar" className="header-cta" onClick={closeMenu}>
+                            Ver rifas
+                        </Link>
                     </div>
                 </div>
             </nav>

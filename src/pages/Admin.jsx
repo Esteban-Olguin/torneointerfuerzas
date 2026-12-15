@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { Link } from 'react-router-dom'
 import { auth } from '../services/firebaseConfig.js'
 
 const blankTournament = { title: 'El Nocturno', description: '', organizer: '', location: '', startDate: '', endDate: '' }
@@ -8,10 +9,16 @@ const blankMatch = { round: 'Fecha 1', date: '', time: '', homeTeamId: '', awayT
 
 async function adminRequest(path, user, options = {}) {
     const token = await user.getIdToken()
-    const response = await fetch(path, {
-        ...options,
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options.headers },
-    })
+    let response
+    try {
+        response = await fetch(path, {
+            ...options,
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...options.headers },
+        })
+    } catch (error) {
+        if (error instanceof TypeError) throw new Error('No pudimos conectar con el servidor de administración.', { cause: error })
+        throw error
+    }
     const data = await response.json().catch(() => ({}))
     if (!response.ok) throw new Error(data.error || 'No se pudo completar la operación.')
     return data
@@ -71,7 +78,7 @@ export default function Admin() {
             const credential = await signInWithEmailAndPassword(auth, email.trim(), password)
             setUser(credential.user)
             await refresh(credential.user)
-        } catch (loginError) {
+        } catch {
             setError('No pudimos iniciar sesión. Revisá el correo y la contraseña, y que la cuenta esté habilitada para administrar.')
         }
     }
@@ -139,7 +146,7 @@ export default function Admin() {
                     <label>Contraseña<input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /></label>
                     <button className="admin-button" type="submit">Ingresar</button>
                 </form>
-                <a className="admin-back" href="/">Volver al sitio</a>
+                <Link className="admin-back" to="/">Volver al sitio</Link>
             </section>
         </main>
     )
@@ -149,7 +156,7 @@ export default function Admin() {
             <div className="admin-shell">
                 <header className="admin-topbar">
                     <div><span className="admin-eyebrow">Torneo Interfuerzas</span><h1>Panel de administración</h1><p>{user.email}</p></div>
-                    <div className="admin-topbar__actions"><a className="admin-link" href="/#calendarSection">Ver calendario público ↗</a><button className="admin-button admin-button--secondary" onClick={() => signOut(auth)}>Cerrar sesión</button></div>
+                    <div className="admin-topbar__actions"><Link className="admin-link" to="/" state={{ scrollTo: 'calendarSection' }}>Ver calendario público ↗</Link><button type="button" className="admin-button admin-button--secondary" onClick={() => signOut(auth)}>Cerrar sesión</button></div>
                 </header>
 
                 {error && <p className="admin-alert admin-alert--error" role="alert">{error}</p>}

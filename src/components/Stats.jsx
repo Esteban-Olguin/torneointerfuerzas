@@ -1,97 +1,35 @@
 import { motion } from "framer-motion";
-import { useEffect, useState, useRef } from "react";
 
 const statsData = [
     {
         id: 1,
-        value: 500,
-        suffix: "+",
-        label: "Participantes",
-        icon: "fas fa-users",
+        title: "Competencia",
+        description: "Fútbol entre equipos de las fuerzas.",
+        icon: "fas fa-futbol",
     },
     {
         id: 2,
-        value: 10,
-        suffix: "",
-        label: "Sorteos realizados",
-        icon: "fas fa-bullseye",
+        title: "Calendario",
+        description: "Partidos, fechas y resultados del torneo.",
+        icon: "fas fa-calendar-alt",
     },
     {
         id: 3,
-        value: 2,
-        prefix: "$",
-        suffix: "M+",
-        label: "En premios entregados",
-        icon: "fas fa-trophy",
+        title: "Sorteos",
+        description: "Información y transmisiones para seguirlos.",
+        icon: "fas fa-bullseye",
     },
     {
         id: 4,
-        value: 100,
-        suffix: "%",
-        label: "Transparente",
-        icon: "fas fa-check-circle",
+        title: "Comunidad",
+        description: "Una propuesta que une a quienes participan.",
+        icon: "fas fa-users",
     },
 ];
 
-function AnimatedNumber({ value, prefix = "", suffix = "" }) {
-    const [displayValue, setDisplayValue] = useState(0);
-    const [isVisible, setIsVisible] = useState(false);
-    const elementRef = useRef(null);
-
-    useEffect(() => {
-        const element = elementRef.current;
-        if (!element) return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (entries[0].isIntersecting) {
-                    setIsVisible(true);
-                }
-            },
-            {
-                threshold: 0.1,
-                rootMargin: "0px 0px -50px 0px"
-            }
-        );
-
-        observer.observe(element);
-
-        return () => {
-            observer.unobserve(element);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!isVisible) return;
-
-        const duration = 2000;
-        const steps = 60;
-        const increment = value / steps;
-        let currentStep = 0;
-
-        const interval = setInterval(() => {
-            currentStep++;
-            if (currentStep <= steps) {
-                setDisplayValue(Math.round(increment * currentStep));
-            } else {
-                setDisplayValue(value);
-                clearInterval(interval);
-            }
-        }, duration / steps);
-
-        return () => clearInterval(interval);
-    }, [isVisible, value]);
-
-    return (
-        <span className="stat-number" ref={elementRef}>
-            {prefix}{displayValue}{suffix}
-        </span>
-    );
-}
-
 export default function Stats() {
     return (
-        <section id="statsSection" className="stats-section" aria-label="Estadísticas del torneo">
+        <section id="statsSection" className="stats-section" aria-label="Información del torneo">
             <div className="container">
                 <div className="row justify-content-center g-4">
                     {statsData.map((stat, index) => (
@@ -111,12 +49,8 @@ export default function Stats() {
                                 <div className="stat-icon" aria-hidden="true">
                                     <i className={stat.icon}></i>
                                 </div>
-                                <AnimatedNumber
-                                    value={stat.value}
-                                    prefix={stat.prefix || ""}
-                                    suffix={stat.suffix || ""}
-                                />
-                                <p className="stat-label">{stat.label}</p>
+                                <h2 className="stat-number">{stat.title}</h2>
+                                <p className="stat-label">{stat.description}</p>
                             </div>
                         </motion.div>
                     ))}

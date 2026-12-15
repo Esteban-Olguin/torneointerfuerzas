@@ -15,6 +15,22 @@ export default function BuyNumbers() {
     });
     const [prize, setPrize] = useState("");
     const [prizeImage, setPrizeImage] = useState("");
+    const [salesEnabled, setSalesEnabled] = useState(false);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch("/api/raffle-config", { signal: controller.signal })
+            .then(async (response) => {
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || "No se pudo consultar el estado de ventas.");
+                return data;
+            })
+            .then((data) => setSalesEnabled(Boolean(data.enabled)))
+            .catch((error) => {
+                if (error.name !== "AbortError") setSalesEnabled(false);
+            });
+        return () => controller.abort();
+    }, []);
 
     // Traer datos del sorteo desde Firestore
     useEffect(() => {
@@ -24,7 +40,12 @@ export default function BuyNumbers() {
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    if (data.targetDate) setTargetDate(data.targetDate.toDate());
+                    if (data.targetDate) {
+                        const date = typeof data.targetDate.toDate === "function"
+                            ? data.targetDate.toDate()
+                            : new Date(data.targetDate);
+                        if (!Number.isNaN(date.getTime())) setTargetDate(date);
+                    }
                     if (data.prize) setPrize(data.prize);
                     if (data.prizeImage) setPrizeImage(data.prizeImage);
                 }
@@ -79,7 +100,9 @@ export default function BuyNumbers() {
                             </h2>
 
                             <p className="buy-subtitle">
-                                Las compras online todavía no están habilitadas.
+                                {salesEnabled
+                                    ? "Elegí la cantidad de números y continuá al pago seguro."
+                                    : "Las compras online todavía no están habilitadas."}
                             </p>
 
                             <div className="buy-divider">
@@ -89,7 +112,7 @@ export default function BuyNumbers() {
                             </div>
 
                             {/* Contador regresivo */}
-                            <div className="countdown">
+                            {targetDate && targetDate > new Date() ? <div className="countdown" aria-label="Cuenta regresiva para el sorteo">
                                 <div className="countdown-item">
                                     <span className="countdown-number">{timeLeft.days}</span>
                                     <span className="countdown-label">Días</span>
@@ -106,7 +129,7 @@ export default function BuyNumbers() {
                                     <span className="countdown-number">{timeLeft.seconds}</span>
                                     <span className="countdown-label">Segundos</span>
                                 </div>
-                            </div>
+                            </div> : <p className="countdown-pending">La fecha del próximo sorteo está por confirmar.</p>}
 
                             <motion.button
                                 className="buy-btn"
@@ -114,7 +137,7 @@ export default function BuyNumbers() {
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                             >
-                                Ver estado de ventas
+                                {salesEnabled ? "Comprar números" : "Ver estado de ventas"}
                             </motion.button>
                         </motion.div>
                     </div>

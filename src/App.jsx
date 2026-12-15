@@ -27,7 +27,7 @@ function ScrollHandler() {
       }, 100);
 
       // Limpiar el estado
-      window.history.replaceState({}, document.title);
+      window.history.replaceState({ ...window.history.state, usr: null }, document.title);
     } else {
       // Si no hay estado de scroll, ir al inicio
       window.scrollTo(0, 0);

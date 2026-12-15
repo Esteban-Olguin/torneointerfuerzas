@@ -84,20 +84,20 @@
 
     .stat-number {
         display: block;
+        margin: 0;
         color: var(--stats-accent-light);
         font-family: $body-font;
-        font-size: clamp(2rem, 4vw, 2.5rem);
-        line-height: 1;
+        font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+        line-height: 1.2;
         letter-spacing: 0.02em;
         text-shadow: 0 0 20px rgba(139, 92, 246, 0.5);
     }
 
     .stat-label {
-        margin: $m-0-5 0 0;
+        margin: $m-0-75 0 0;
         color: var(--stats-muted);
-        font-size: $small-font-size;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
+        font-size: 0.95rem;
+        line-height: 1.5;
     }
 }
 
@@ -146,13 +146,8 @@
             font-size: 1rem;
         }
 
-        .stat-number {
-            font-size: 1.8rem;
-        }
-
-        .stat-label {
-            font-size: 0.7rem;
-        }
+        .stat-number { font-size: 1.25rem; }
+        .stat-label { font-size: 0.9rem; }
     }
 }
 
@@ -177,13 +172,8 @@
             margin-bottom: $m-0-75;
         }
 
-        .stat-number {
-            font-size: 1.5rem;
-        }
-
-        .stat-label {
-            font-size: 0.65rem;
-        }
+        .stat-number { font-size: 1.1rem; }
+        .stat-label { font-size: 0.85rem; }
     }
 }
 

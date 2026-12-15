@@ -257,6 +257,33 @@
     }
 }
 
+@media (min-width: 768px) and (max-height: 760px) {
+    #heroSection {
+        padding: 3rem 0 4rem;
+
+        .hero-title { font-size: clamp(4.5rem, 8vw, 7rem); }
+        .hero-emblem__frame { width: min(100%, 350px); }
+        .hero-layout { gap: clamp(1.5rem, 4vw, 3rem); }
+        .hero-actions { margin-top: 1.4rem; }
+        .hero-values { margin-top: 1.4rem; }
+    }
+}
+
+@media (min-width: 768px) and (max-height: 640px) {
+    #heroSection {
+        padding: 2rem 0 3rem;
+
+        .hero-title { font-size: clamp(3.75rem, 7vw, 5.5rem); }
+        .hero-kicker { margin-bottom: 0.7rem; }
+        .hero-subtitle { margin-top: 1rem; }
+        .hero-text { margin-top: 0.5rem; font-size: 0.95rem; }
+        .hero-actions, .hero-values { margin-top: 1rem; }
+        .hero-emblem__frame { width: min(100%, 280px); }
+        .hero-emblem__caption { font-size: 0.62rem; }
+        .hero-scroll { bottom: 0.6rem; }
+    }
+}
+
 @media (max-width: 767px) {
     #heroSection {
         min-height: auto;

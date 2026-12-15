@@ -21,13 +21,15 @@ export default function Calendar() {
         const controller = new AbortController();
         fetch("/api/calendar", { signal: controller.signal })
             .then(async (response) => {
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error || "No pudimos cargar el calendario.");
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || "El servicio del calendario no está disponible. Intentá nuevamente más tarde.");
                 return data;
             })
             .then(setCalendar)
             .catch((fetchError) => {
-                if (fetchError.name !== "AbortError") setError(fetchError.message);
+                if (fetchError.name !== "AbortError") setError(fetchError instanceof TypeError
+                    ? "El servicio del calendario no está disponible. Intentá nuevamente más tarde."
+                    : fetchError.message);
             })
             .finally(() => setLoading(false));
         return () => controller.abort();

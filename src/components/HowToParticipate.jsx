@@ -126,17 +126,12 @@ export default function HowToParticipate() {
                             transition={{ duration: 0.6, delay: 0.6 }}
                             viewport={{ once: true }}
                         >
-                            <button
+                            <a
                                 className="how-to-btn"
-                                onClick={() => {
-                                    const section = document.getElementById("buyNumbersSection");
-                                    if (section) {
-                                        section.scrollIntoView({ behavior: "smooth", block: "start" });
-                                    }
-                                }}
+                                href="#buyNumbersSection"
                             >
                                 Ver estado de ventas
-                            </button>
+                            </a>
                         </motion.div>
                     </div>
                 </div>
